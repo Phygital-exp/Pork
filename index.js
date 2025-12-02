@@ -17,11 +17,26 @@ app.get("/api/pork/pdv", async (req, res) => {
             "https://botai.smartdataautomation.com/api_backend_ai/dinamic-db/report/119/Pork_PDVs",
             { headers: AUTH_HEADERS }
         );
+        
+        // Debug: Log status y headers
+        console.log("Status:", response.status);
+        console.log("Content-Type:", response.headers.get("content-type"));
+        
+        // Verificar si la respuesta es exitosa
+        if (!response.ok) {
+            const textResponse = await response.text();
+            console.error("Error response body:", textResponse.substring(0, 500));
+            return res.status(response.status).json({ 
+                error: `Error del servidor remoto: ${response.status}`,
+                details: textResponse.substring(0, 200)
+            });
+        }
+        
         const data = await response.json();
         res.json(data);
     } catch (err) {
         console.error("Error en el proxy pork PDV:", err);
-        res.status(500).json({ error: "Error al obtener datos de pork PDV" });
+        res.status(500).json({ error: "Error al obtener datos de pork PDV", details: err.message });
     }
 });
 
